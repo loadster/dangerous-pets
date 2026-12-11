@@ -43,35 +43,52 @@ let concurrentRequests = 0;
 app.use('/api', async (req, res, next) => {
     concurrentRequests++;
 
+    // Release exactly once. 'finish' alone never fires when the client gives up mid-request (a timed out
+    // bot, a closed tab), which used to leak the counter upward until the store stayed slow forever.
+    let released = false;
+    const release = () => {
+        if (!released) {
+            released = true;
+            concurrentRequests--;
+        }
+    };
+
+    res.on('finish', release);
+    res.on('close', release);
+
     // Add delay based on current load (20ms per concurrent request), max 6300ms
     const delay = 50 + Math.min(concurrentRequests * 20, 6300);
 
-    if (delay > 0) {
-        await new Promise(resolve => setTimeout(resolve, delay));
-    }
-
-    res.on('finish', () => {
-        concurrentRequests--;
-    });
+    await new Promise(resolve => setTimeout(resolve, delay));
 
     next();
 });
 
-// Middleware to authenticate a request by the Bearer token
-async function authenticate(req, res, next) {
+function bearerToken(req) {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return null;
+    }
+
+    return authHeader.split(' ')[1];
+}
+
+// Middleware to authenticate a request by the Bearer token
+async function authenticate(req, res, next) {
+    const token = bearerToken(req);
+
+    if (!token) {
         return res.status(401).json({ message: 'Authorization header is required with a Bearer token' });
     }
 
-    const token = authHeader.split(' ')[1];
     const session = await datastore.getSession(token);
 
     if (!session) {
         return res.status(401).json({ message: 'Invalid token!' });
     }
 
+    req.token = token;
     req.session = session;
 
     next();
@@ -125,8 +142,15 @@ router.post('/login', async (req, res) => {
     }
 });
 
-// List all items available
-router.get('/inventory', authenticate, (req, res) => {
+// End the session so the token stops working
+router.post('/logout', authenticate, async (req, res) => {
+    await datastore.deleteSession(req.token);
+
+    res.json({ message: 'Logged out. The pets will miss you.' });
+});
+
+// List all items available (public, so anonymous shoppers and monitors can browse)
+router.get('/inventory', (req, res) => {
     const query = req.query.q?.toLowerCase();
 
     if (query) {
@@ -202,6 +226,20 @@ router.get('/possessions', authenticate, (req, res) => {
 
 // Use the router
 app.use('/api', router);
+
+app.use('/api', (req, res) => {
+    res.status(404).json({ message: `No such endpoint: ${req.method} ${req.originalUrl}` });
+});
+
+// A plain liveness check for uptime monitors
+app.get('/healthz', (req, res) => {
+    res.type('text/plain').send('ok');
+});
+
+// The web app uses history-mode routing, so any other page path gets the app shell
+app.get('*', (req, res) => {
+    res.sendFile(path.join(staticContentPath, 'index.html'));
+});
 
 // Start the server
 app.listen(3001, () => {

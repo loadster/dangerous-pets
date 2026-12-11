@@ -5,27 +5,17 @@
 </template>
 
 <script>
-
-import api from '@/utils/api.js';
+import { store } from '@/store';
 
 export default {
-  data() {
-    return {
-      username: '',
-      password: ''
-    };
-  },
+  emits: ['logout'],
   methods: {
     async logout() {
-      try {
-        await api.logout();
+      await store.logout();
 
-        this.$emit('logout', null);
-      } catch (error) {
-        console.error(error);
-      }
+      this.$emit('logout', null);
+      this.$router.push('/');
     }
   }
 };
-
 </script>

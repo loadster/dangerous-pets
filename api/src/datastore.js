@@ -77,9 +77,14 @@ async function getSession(token) {
     return sessions[token];
 }
 
+async function deleteSession(token) {
+    delete sessions[token];
+}
+
 export default {
     createAccount,
     findAccountByUsernameAndPassword,
     createSession,
-    getSession
+    getSession,
+    deleteSession
 };

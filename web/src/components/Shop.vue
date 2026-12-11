@@ -1,6 +1,5 @@
 <template>
   <div id="shop" data-testid="shop" class="flex flex-col gap-16 xl:gap-8 md:flex-row-reverse md:gap-8 sm:gap-6 w-full">
-    <Toast :message="errorMessage" />
     <template v-if="!showCheckout">
       <div class="grow">
         <h2>Pets For Sale</h2>
@@ -45,13 +44,13 @@
           </div>
         </div>
       </div>
-      <div class="flex flex-col justify-between min-w-[240px] md:order-[-1]">
+      <div v-if="store.loggedIn" class="flex flex-col justify-between min-w-[240px] md:order-[-1]">
         <div>
           <h2>Your Bag</h2>
           <div class="my-16 xl:my-8 md:my-6 md:w-full space-y-4" data-testid="bag">
             <div
-              v-for="pet in bag"
-              :key="pet.id"
+              v-for="(pet, index) in store.bag"
+              :key="`${pet.id}-${index}`"
               :data-testid="`bag-item-${pet.id}`"
             >
               <div>
@@ -66,7 +65,7 @@
               </button>
             </div>
           </div>
-          <div class="md:w-full" v-if="bag.length">
+          <div class="md:w-full" v-if="store.bag.length">
             <button @click="checkout()" data-testid="checkout-button" class="block w-full p-2">
               Checkout
             </button>
@@ -76,7 +75,7 @@
           </div>
         </div>
 
-        <Possessions :gold="possessions.gold" :pets="possessions.items"/>
+        <Possessions :gold="store.possessions.gold" :pets="store.possessions.items"/>
       </div>
     </template>
 
@@ -89,20 +88,20 @@
             <span>
               <span class="text-retro-gold">@</span>
               <span data-testid="checkout-current-gold">
-                {{ possessions.gold }}
+                {{ store.possessions.gold }}
               </span>
             </span>
           </div>
           <div class="flex justify-between my-4 md:my-3">
             <span>Total Cost:</span>
             <span data-testid="checkout-total-cost">
-              <span class="text-retro-gold">@</span>{{ totalCost }}
+              <span class="text-retro-gold">@</span>{{ store.bagTotal }}
             </span>
           </div>
           <div class="flex w-full justify-between my-4 mt-8 pt-4 border-t-2 border-white text-retro-xlarge">
             <span>Remaining Gold:</span>
             <span data-testid="checkout-remaining-gold">
-              <span class="text-retro-gold">@</span>{{ possessions.gold - totalCost }}
+              <span class="text-retro-gold">@</span>{{ store.possessions.gold - store.bagTotal }}
             </span>
           </div>
         </div>
@@ -110,8 +109,8 @@
         <div class="my-8" data-testid="checkout-pets-list">
           <h3 class="text-retro-h3 mb-4 sm:text-retro-h3-mobile">Pets in Your Bag:</h3>
           <div
-            v-for="pet in bag"
-            :key="pet.id"
+            v-for="(pet, index) in store.bag"
+            :key="`${pet.id}-${index}`"
             class="py-2"
             :data-testid="`checkout-pet-${pet.id}`"
           >
@@ -141,85 +140,81 @@
 </template>
 
 <script>
-
 import Possessions from "@/components/Possessions.vue";
-import Toast from "@/components/Toast.vue";
 import api from '@/utils/api';
+import { store, errorMessageFrom } from '@/store';
 
 export default {
   components: {
-    Possessions,
-    Toast
+    Possessions
   },
   data() {
     return {
+      store,
       inventory: [],
-      bag: [],
-      possessions: {
-        gold: 0,
-        items: []
-      },
       query: '',
-      showCheckout: false,
-      errorMessage: ''
+      searchSequence: 0,
+      showCheckout: false
     };
-  },
-  computed: {
-    totalCost() {
-      return this.bag.reduce((sum, pet) => sum + (pet.price || 0), 0);
-    }
   },
   async created() {
     try {
       this.inventory = await api.inventory.list();
-      this.bag = await api.bag.list();
-      this.possessions = await api.possessions.get();
+
+      if (store.loggedIn) {
+        await store.refreshAll();
+      }
     } catch (error) {
-      console.error(error.response.data);
+      store.showError(errorMessageFrom(error, 'The pets are hiding. Try again in a moment.'));
     }
   },
   methods: {
     async refresh() {
-      if (this.query) {
-        this.inventory = await api.inventory.search(this.query);
-      } else {
-        this.inventory = await api.inventory.list();
+      // Searches fire on every keystroke, so ignore any response that arrives after a newer one was sent
+      const sequence = ++this.searchSequence;
+
+      try {
+        const results = this.query ? await api.inventory.search(this.query) : await api.inventory.list();
+
+        if (sequence === this.searchSequence) {
+          this.inventory = results;
+        }
+      } catch (error) {
+        store.showError(errorMessageFrom(error, 'Search failed!'));
       }
     },
     async addToBag(item) {
+      if (!store.loggedIn) {
+        store.showError('Register or log in before you take one home!');
+        this.$router.push('/');
+        return;
+      }
+
       try {
         await api.bag.add(item.id);
-
-        this.bag = await api.bag.list();
+        await store.refreshBag();
       } catch (error) {
-        console.error(error.response.data);
+        store.showError(errorMessageFrom(error, 'Could not add that pet to your bag'));
       }
     },
     async removeFromBag(pet) {
       try {
         await api.bag.delete(pet.id);
-
-        this.bag = await api.bag.list();
+        await store.refreshBag();
       } catch (error) {
-        console.error(error.response.data);
+        store.showError(errorMessageFrom(error, 'Could not remove that pet from your bag'));
       }
     },
     checkout() {
       this.showCheckout = true;
     },
     async confirmPurchase() {
-      this.errorMessage = '';
-
       try {
         await api.purchase();
         this.showCheckout = false;
-        this.bag = await api.bag.list();
-        this.possessions = await api.possessions.get();
+        await store.refreshAll();
       } catch (err) {
-        this.errorMessage = err.response?.data?.message || 'Purchase failed!';
-        setTimeout(() => {
-          this.errorMessage = '';
-        }, 5000);
+        store.showError(errorMessageFrom(err, 'Purchase failed!'));
       }
     },
     cancelCheckout() {
@@ -227,5 +222,4 @@ export default {
     }
   }
 };
-
 </script>

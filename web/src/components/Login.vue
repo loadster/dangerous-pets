@@ -1,6 +1,5 @@
 <template>
   <div data-testid="login-form" class="space-y-2">
-    <Toast :message="errorMessage" />
     <h2>Login</h2>
     <input
       v-model="username"
@@ -28,37 +27,34 @@
 </template>
 
 <script>
-
-import api from '@/utils/api.js';
-import Toast from '@/components/Toast.vue';
+import api from '@/utils/api';
+import { store, errorMessageFrom } from '@/store';
 
 export default {
-  components: {
-    Toast
-  },
+  emits: ['login'],
   data() {
     return {
       username: '',
-      password: '',
-      errorMessage: ''
+      password: ''
     };
   },
   methods: {
     async login() {
-      this.errorMessage = '';
-
       try {
         const token = await api.login(this.username, this.password);
 
+        store.setToken(token);
+        await store.refreshAll();
+
         this.$emit('login', token);
+
+        if (this.$route.path !== '/') {
+          this.$router.push('/');
+        }
       } catch (error) {
-        this.errorMessage = error.response?.data?.message || 'Login failed';
-        setTimeout(() => {
-          this.errorMessage = '';
-        }, 5000);
+        store.showError(errorMessageFrom(error, 'Login failed'));
       }
     }
   }
 };
-
 </script>

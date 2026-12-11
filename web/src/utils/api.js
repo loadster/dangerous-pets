@@ -2,71 +2,81 @@ import axios from "axios";
 
 const base = process.env.VUE_APP_API_BASE || 'http://localhost:3001/api';
 
+const http = axios.create({ baseURL: base });
+
+function setAuthorization (token) {
+    if (token) {
+        http.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } else {
+        delete http.defaults.headers.common['Authorization'];
+    }
+}
+
 export default {
+    http,
     init (token) {
-        if (token) {
-            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        } else {
-            axios.defaults.headers.common['Authorization'] = null;
-        }
+        setAuthorization(token);
     },
     async register (username, password) {
-        const response = await axios.post(`${base}/register`, { username, password });
+        const response = await http.post('/register', { username, password });
 
-        axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+        setAuthorization(response.data.token);
 
         return response.data.token;
     },
     async login (username, password) {
-        const response = await axios.post(`${base}/login`, { username, password });
+        const response = await http.post('/login', { username, password });
 
-        axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+        setAuthorization(response.data.token);
 
         return response.data.token;
     },
     async logout () {
-        axios.defaults.headers.common['Authorization'] = null;
+        try {
+            await http.post('/logout');
+        } finally {
+            setAuthorization(null);
+        }
     },
     async purchase () {
-        const response = await axios.post(`${base}/purchase`, {});
+        const response = await http.post('/purchase', {});
 
         return response.data.status;
     },
     inventory: {
         async list () {
-            const response = await axios.get(`${base}/inventory`);
+            const response = await http.get('/inventory');
 
             return response.data;
         },
         async search (q) {
-            const response = await axios.get(`${base}/inventory`, { params: { q } });
+            const response = await http.get('/inventory', { params: { q } });
 
             return response.data;
         }
     },
     bag: {
         async list () {
-            const response = await axios.get(`${base}/bag`);
+            const response = await http.get('/bag');
 
             return response.data;
         },
         async add (id) {
-            const response = await axios.post(`${base}/bag`, { id });
+            const response = await http.post('/bag', { id });
 
             return response.data;
         },
         async delete (id) {
-            const response = await axios.delete(`${base}/bag/${id}`);
+            const response = await http.delete(`/bag/${id}`);
 
             return response.data;
         }
     },
     possessions: {
         async get () {
-            const response = await axios.get(`${base}/possessions`);
+            const response = await http.get('/possessions');
 
             return response.data;
         }
     }
 }
-

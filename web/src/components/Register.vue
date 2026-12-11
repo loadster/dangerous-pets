@@ -1,6 +1,5 @@
 <template>
   <div data-testid="register-form" class="space-y-2">
-    <Toast :message="errorMessage"/>
     <h2>Register</h2>
     <input
         v-model="username"
@@ -28,38 +27,33 @@
 </template>
 
 <script>
-
 import api from '@/utils/api';
-import Toast from '@/components/Toast.vue';
+import { store, errorMessageFrom } from '@/store';
 
 export default {
-  components: {
-    Toast
-  },
+  emits: ['register'],
   data() {
     return {
       username: '',
-      password: '',
-      errorMessage: ''
+      password: ''
     };
   },
   methods: {
     async register() {
-      this.errorMessage = '';
-
       try {
         const token = await api.register(this.username, this.password);
 
+        store.setToken(token);
+        await store.refreshAll();
+
         this.$emit('register', token);
+
+        if (this.$route.path !== '/') {
+          this.$router.push('/');
+        }
       } catch (error) {
-        this.errorMessage = error.response?.data?.message || 'Registration failed';
-
-        setTimeout(() => {
-          this.errorMessage = '';
-        }, 5000);
+        store.showError(errorMessageFrom(error, 'Registration failed'));
       }
-
-      return false;
     }
   }
 };
