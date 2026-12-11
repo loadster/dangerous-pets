@@ -16,6 +16,10 @@
         name="password"
         class="mr-2 md:w-full md:mr-0 md:p-2"
     />
+    <label class="flex items-center gap-2 my-2 cursor-pointer" data-testid="register-bot-label">
+      <input type="checkbox" v-model="bot" name="bot" data-testid="register-bot"/>
+      <span>I am a robot 🤖 <span class="muted">(robots welcome)</span></span>
+    </label>
     <button
         class="min-w-[120px] md:w-full md:min-w-0 md:p-3"
         @click="register"
@@ -35,13 +39,14 @@ export default {
   data() {
     return {
       username: '',
-      password: ''
+      password: '',
+      bot: store.isBot
     };
   },
   methods: {
     async register() {
       try {
-        const token = await api.register(this.username, this.password);
+        const token = await api.register(this.username, this.password, this.bot);
 
         store.setToken(token);
         await store.refreshAll();

@@ -7,25 +7,31 @@
       </router-link>
       <NavBar/>
     </header>
+    <StatusBanners/>
     <main>
       <router-view/>
     </main>
-    <footer class="muted mt-16 space-x-2">
+    <footer class="muted mt-16 flex flex-wrap gap-x-4 gap-y-2">
       <span>A load testing playground from <a href="https://loadster.com/" class="underline">Loadster</a>.</span>
       <span>Accounts are fake, the gold is imaginary, and the pets are dangerous.</span>
+      <a href="/api-docs" class="underline">API Docs</a>
+      <a href="/classic/" class="underline">Classic Store</a>
       <a href="https://github.com/loadster/dangerous-pets" class="underline">Source on GitHub</a>
+      <button class="border-0 p-0 underline" data-testid="sound-toggle" @click="store.toggleSound()">Sound: {{ store.sound ? 'on' : 'off' }}</button>
     </footer>
   </div>
 </template>
 
 <script>
 import NavBar from '@/components/NavBar.vue';
+import StatusBanners from '@/components/StatusBanners.vue';
 import Toast from '@/components/Toast.vue';
 import { store } from '@/store';
 
 export default {
   components: {
     NavBar,
+    StatusBanners,
     Toast
   },
   data() {
@@ -36,12 +42,9 @@ export default {
   async mounted() {
     if (store.token) {
       try {
-        await store.refreshPossessions();
+        await store.refreshAll();
       } catch (err) {
-        // Only a rejected token logs you out; a hiccup in the network shouldn't
-        if (err.response?.status === 401) {
-          store.setToken(null);
-        }
+        // A rejected token is handled by the API client; a network hiccup shouldn't log you out
       }
     }
   }

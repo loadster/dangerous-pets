@@ -30,7 +30,8 @@ export const SABOTAGE_MODES = {
     teapot: 'Responds 418, because one of the pets is a teapot now'
 };
 
-const SABOTAGE_EXEMPT = ['/api/account/sabotage'];
+// Seeing and disarming your own sabotage always works, or you could lock yourself out
+const SABOTAGE_EXEMPT = ['/api/account', '/api/account/sabotage'];
 
 function sabotageFor (req) {
     const explicit = req.get('X-Sabotage') || req.query.sabotage;

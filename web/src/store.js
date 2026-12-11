@@ -1,8 +1,10 @@
 import { reactive } from 'vue';
 import api from '@/utils/api';
 
+const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+
 /**
- * A tiny shared store for the logged-in shopper: their token, bag, and possessions.
+ * A tiny shared store for the shopper: their token, bag, possessions, and the store's mood.
  */
 export const store = reactive({
     token: null,
@@ -11,7 +13,15 @@ export const store = reactive({
         gold: 0,
         items: []
     },
+    account: null,
     errorMessage: '',
+    noticeMessage: '',
+    panic: 'calm',
+    escapedPet: null,
+    sound: false,
+
+    // Loadster's bots (and most automation) announce themselves one way or another
+    isBot: (typeof navigator !== 'undefined' && navigator.webdriver) || /HeadlessChrome|Loadster|Playwright|bot\b/i.test(userAgent),
 
     get loggedIn () {
         return !!this.token;
@@ -23,8 +33,30 @@ export const store = reactive({
 
     init () {
         this.token = localStorage.getItem('token');
+        this.sound = localStorage.getItem('sound') === 'on';
 
         api.init(this.token);
+
+        api.onResponse(headers => {
+            if (headers['x-pet-panic']) {
+                this.panic = headers['x-pet-panic'];
+            }
+
+            if (headers['x-escaped-pet'] && !this.escapedPet) {
+                this.escapedPet = headers['x-escaped-pet'];
+
+                setTimeout(() => {
+                    this.escapedPet = null;
+                }, 6000);
+            }
+        });
+
+        api.onUnauthorized(() => {
+            if (this.token) {
+                this.setToken(null);
+                this.showError('Your session ended. Please log in again.');
+            }
+        });
     },
 
     setToken (token) {
@@ -39,6 +71,7 @@ export const store = reactive({
 
             this.bag = [];
             this.possessions = { gold: 0, items: [] };
+            this.account = null;
         }
     },
 
@@ -60,8 +93,17 @@ export const store = reactive({
         this.possessions = await api.possessions.get();
     },
 
+    async refreshAccount () {
+        this.account = await api.account.get();
+    },
+
     async refreshAll () {
         await Promise.all([this.refreshBag(), this.refreshPossessions()]);
+    },
+
+    toggleSound () {
+        this.sound = !this.sound;
+        localStorage.setItem('sound', this.sound ? 'on' : 'off');
     },
 
     showError (message) {
@@ -72,6 +114,16 @@ export const store = reactive({
         this.errorTimer = setTimeout(() => {
             this.errorMessage = '';
         }, 5000);
+    },
+
+    showNotice (message) {
+        this.noticeMessage = message;
+
+        clearTimeout(this.noticeTimer);
+
+        this.noticeTimer = setTimeout(() => {
+            this.noticeMessage = '';
+        }, 4000);
     }
 });
 
