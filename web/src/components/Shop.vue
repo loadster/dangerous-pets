@@ -1,5 +1,5 @@
 <template>
-  <div id="shop" data-testid="shop" class="flex flex-col gap-16 xl:gap-8 md:flex-row-reverse md:gap-8 sm:gap-6 w-full">
+  <div id="shop" data-testid="shop" class="flex flex-col gap-6 md:flex-row-reverse md:gap-8 w-full">
     <div class="grow space-y-4">
       <h2>Pets For Sale</h2>
       <FlashSaleBanner/>

@@ -1,6 +1,6 @@
 <template>
   <div v-if="sale" class="border-2 p-3 flex flex-wrap items-center justify-between gap-4" :class="sale.active ? 'border-retro-gold' : 'border-white/40'" data-testid="flash-sale-banner">
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-4 flex-1 min-w-0 basis-56">
       <img src="/images/golden_pocket_rex.png" alt="Golden Pocket Rex" width="48" height="48" class="w-12 h-12" :class="{ shake: sale.active }"/>
       <div v-if="sale.active">
         <span class="text-retro-gold blink">FLASH SALE!</span>

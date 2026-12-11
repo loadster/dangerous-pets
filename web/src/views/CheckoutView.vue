@@ -11,7 +11,7 @@
     <div class="panel space-y-8">
       <h2 class="mt-0">Checkout</h2>
       <div class="my-8" data-testid="checkout-pets-list">
-        <h3 class="text-retro-h3 mb-4 sm:text-retro-h3-mobile">Pets in Your Bag:</h3>
+        <h3 class="text-retro-h3-mobile mb-4">Pets in Your Bag:</h3>
         <div v-for="(pet, index) in store.bag" :key="`${pet.id}-${index}`" class="py-2 flex items-center gap-3" :data-testid="`checkout-pet-${pet.id}`">
           <img :src="pet.image" :alt="pet.name" width="40" height="40" class="w-10 h-10"/>
           <span>{{ pet.name }} - <span class="gold">@</span>{{ pet.price }}</span>
@@ -92,7 +92,7 @@
         </label>
       </section>
 
-      <div class="flex gap-4 md:flex-col md:gap-3">
+      <div class="flex flex-col gap-3 md:flex-row md:gap-4">
         <button
           @click="confirmPurchase()"
           :disabled="placing"

@@ -1,5 +1,5 @@
 <template>
-  <div id="app" data-testid="app" class="p-12 lg:p-8 md:p-6 sm:p-4 max-w-screen-xl mx-auto">
+  <div id="app" data-testid="app" class="p-4 sm:p-6 md:p-8 max-w-screen-xl mx-auto">
     <Toast :message="store.errorMessage"/>
     <header class="flex flex-wrap items-baseline justify-between gap-4 mb-8">
       <router-link to="/" class="no-underline">
