@@ -13,6 +13,7 @@ import blackMarketRouter from './routes/blackMarket.js';
 import staffRouter from './routes/staff.js';
 import statusRouter, { statusStream } from './routes/status.js';
 import feedsRouter from './routes/feeds.js';
+import classicRouter from './routes/classic.js';
 import { HttpError, randomId } from './util.js';
 
 const app = express();
@@ -106,6 +107,9 @@ app.use('/api', apiRouter);
 app.use('/api', (req, res) => {
     res.status(404).json({ message: `No such endpoint: ${req.method} ${req.originalUrl}` });
 });
+
+// The 1999 storefront: server-rendered pages, cookie sessions, CSRF tokens, and form posts
+app.use('/classic', loadSimulation, classicRouter);
 
 app.use(feedsRouter);
 
