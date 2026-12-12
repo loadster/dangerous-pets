@@ -1,0 +1,30 @@
+# Runs a Loadster load test against the pet store after every push to main, and fails the build if it's too slow
+# or too error-prone. Copy it to .github/workflows/load-test.yml in your own repository.
+#
+# LOADSTER_TRIGGER_CODE is the trigger code from your scenario's launch button. A trigger code is all the
+# Loadster CLI needs to run a scenario, so the job doesn't log in. Store it as a repository secret anyway,
+# since anyone with it can start your test.
+
+name: Load Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the Loadster CLI
+        run: npm install -g loadster
+
+      - name: Run the load test
+        run: |
+          loadster run "${{ secrets.LOADSTER_TRIGGER_CODE }}" \
+            --assert="totalErrors == 0" \
+            --assert="responseTimeAvg < 0.5"

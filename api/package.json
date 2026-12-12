@@ -12,7 +12,10 @@
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "multer": "^2.5.0",
+    "swagger-ui-dist": "^5.36.0"
   }
 }

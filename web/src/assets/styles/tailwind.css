@@ -32,8 +32,50 @@
   }
 
   input,
-  button {
+  button,
+  select,
+  textarea {
     @apply bg-transparent text-white border-2 border-white;
+  }
+
+  /* Text fields and selects share one height, so they line up in a row */
+  select,
+  input[type="text"],
+  input[type="search"],
+  input[type="password"],
+  input[type="number"] {
+    @apply h-10 px-2;
+  }
+
+  /* The pixel font is already monospace, so code and tokens don't need the system one */
+  code,
+  pre,
+  kbd,
+  samp {
+    @apply font-retro;
+  }
+
+  select option {
+    @apply bg-black text-white;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply w-5 h-5 align-middle;
+    accent-color: #ffd700;
+  }
+
+  button:disabled {
+    @apply opacity-40 cursor-not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px dashed #ffd700;
+    outline-offset: 3px;
+  }
+
+  a {
+    @apply text-white;
   }
 
   button,
@@ -79,5 +121,66 @@
 
   .muted {
     @apply opacity-60;
+  }
+
+  .panel {
+    @apply border-4 sm:border-8 border-retro-bronze bg-black p-4 sm:p-6;
+  }
+
+  .btn-go {
+    @apply bg-retro-green border-retro-green;
+  }
+
+  .btn-danger {
+    @apply border-retro-red text-retro-red;
+  }
+
+  .badge {
+    @apply inline-block border-2 px-2 leading-tight whitespace-nowrap;
+  }
+
+  .nav-link {
+    @apply no-underline hover:text-retro-gold;
+  }
+
+  .nav-link.router-link-active {
+    @apply text-retro-gold;
+  }
+
+  .meter {
+    @apply h-4 border-2 border-white bg-black overflow-hidden;
+  }
+
+  .meter > div {
+    @apply h-full transition-all duration-500;
+  }
+
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
+  .blink {
+    animation: blink 1s steps(2, start) infinite;
+  }
+
+  .shake {
+    animation: shake 0.4s infinite;
+  }
+
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, -2px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blink, .shake {
+      animation: none;
+    }
   }
 }
