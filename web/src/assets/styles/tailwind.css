@@ -38,6 +38,23 @@
     @apply bg-transparent text-white border-2 border-white;
   }
 
+  /* Text fields and selects share one height, so they line up in a row */
+  select,
+  input[type="text"],
+  input[type="search"],
+  input[type="password"],
+  input[type="number"] {
+    @apply h-10 px-2;
+  }
+
+  /* The pixel font is already monospace, so code and tokens don't need the system one */
+  code,
+  pre,
+  kbd,
+  samp {
+    @apply font-retro;
+  }
+
   select option {
     @apply bg-black text-white;
   }
@@ -107,7 +124,7 @@
   }
 
   .panel {
-    @apply border-8 border-retro-bronze bg-black p-6;
+    @apply border-4 sm:border-8 border-retro-bronze bg-black p-4 sm:p-6;
   }
 
   .btn-go {

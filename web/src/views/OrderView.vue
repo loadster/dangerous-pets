@@ -25,12 +25,12 @@
       <ul v-if="order.warnings.length" class="space-y-1 text-retro-red" data-testid="order-warnings">
         <li v-for="warning in order.warnings" :key="warning">⚠ {{ warning }}</li>
       </ul>
-      <div class="flex flex-wrap gap-4">
+      <div class="flex flex-wrap items-center gap-4">
         <a :href="order.links.certificate" target="_blank" rel="noopener" class="badge border-white p-2 no-underline hover:text-retro-gold" data-testid="certificate-link">
           📜 Adoption Certificate (opens in a new tab)
         </a>
-        <button class="px-2" data-testid="return-order-button" @click="returnOrder">Return these pets</button>
-        <router-link to="/shop" class="p-2 underline" data-testid="continue-shopping">Keep shopping</router-link>
+        <button class="px-3 py-2" data-testid="return-order-button" @click="returnOrder">Return these pets</button>
+        <router-link to="/shop" class="underline" data-testid="continue-shopping">Keep shopping</router-link>
       </div>
     </div>
     <Possessions :gold="store.possessions.gold" :pets="store.possessions.items"/>

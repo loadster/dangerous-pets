@@ -53,6 +53,11 @@
       window.parent.postMessage({ type: 'insurance-selected', ...chosen }, window.location.origin);
       document.getElementById('confirmation').textContent = chosen.cost ? `${chosen.name} applied. Stay safe out there.` : 'No coverage. Good luck!';
     });
+
+    // Tell the page how tall the widget is, so it can size the iframe to fit without a scrollbar
+    new ResizeObserver(() => {
+      window.parent.postMessage({ type: 'insurance-resize', height: document.documentElement.scrollHeight }, window.location.origin);
+    }).observe(document.body);
   </script>
 </body>
 </html>

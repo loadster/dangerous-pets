@@ -22,11 +22,11 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-3">
-          <div v-for="pet in listings" :key="pet.id" class="panel border-retro-red p-4 space-y-2 text-center" :data-testid="`contraband-${pet.id}`">
+          <div v-for="pet in listings" :key="pet.id" class="panel border-retro-red p-4 flex flex-col items-center gap-2 text-center" :data-testid="`contraband-${pet.id}`">
             <img :src="pet.image" :alt="pet.name" width="128" height="128" class="w-32 h-32 mx-auto"/>
             <div class="text-retro-red">{{ pet.name }}</div>
-            <p class="muted">{{ pet.description }}</p>
-            <div><span class="text-retro-gold">@</span>{{ pet.price }}</div>
+            <p class="muted my-0">{{ pet.description }}</p>
+            <div class="mt-auto pt-2"><span class="text-retro-gold">@</span>{{ pet.price }}</div>
             <button class="px-2 btn-danger" :disabled="buying" :data-testid="`buy-contraband-${pet.id}`" @click="buy(pet)">Buy (no receipt)</button>
           </div>
         </div>

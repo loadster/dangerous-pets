@@ -8,7 +8,7 @@
     <p>Your bag is empty. <router-link to="/shop" class="underline" data-testid="checkout-shop-link">Go find something dangerous &rarr;</router-link></p>
   </div>
   <div v-else class="grid gap-8 lg:grid-cols-2 items-start" data-testid="checkout-screen">
-    <div class="panel space-y-8">
+    <div class="panel space-y-8 lg:sticky lg:top-8">
       <h2 class="mt-0">Checkout</h2>
       <div class="my-8" data-testid="checkout-pets-list">
         <h3 class="text-retro-h3-mobile mb-4">Pets in Your Bag:</h3>
@@ -64,7 +64,8 @@
         <iframe
           src="/embed/insurance.html"
           title="Pet insurance from Fang &amp; Claw Mutual"
-          class="w-full h-[260px] border-2 border-white bg-black"
+          class="w-full border-2 border-white bg-black block"
+          :style="{ height: `${insuranceHeight}px` }"
           data-testid="insurance-iframe"
         ></iframe>
       </section>
@@ -83,7 +84,7 @@
         </label>
         <label class="flex flex-col gap-1">
           <span>Signed by</span>
-          <input v-model="signedBy" name="signedBy" class="p-1" placeholder="Your name (or an alias)" data-testid="waiver-signed-by"/>
+          <input v-model="signedBy" name="signedBy" placeholder="Your name (or an alias)" data-testid="waiver-signed-by"/>
         </label>
         <SignaturePad v-model:signed="signatureDrawn"/>
         <label class="flex flex-col gap-1">
@@ -134,6 +135,7 @@ export default {
       store,
       shippingMethods: [{ method: 'hand_delivery', name: 'Hand Delivery', cost: 0, description: '' }],
       shipping: 'hand_delivery',
+      insuranceHeight: 300,
       insurance: { plan: 'none', name: 'No Insurance', cost: 0 },
       waiverAccepted: false,
       signedBy: '',
@@ -196,8 +198,15 @@ export default {
   methods: {
     onMessage(event) {
       // The insurance widget lives in an iframe and tells us what was picked
-      if (event.origin === window.location.origin && event.data?.type === 'insurance-selected') {
+      if (event.origin !== window.location.origin) {
+        return;
+      }
+
+      if (event.data?.type === 'insurance-selected') {
         this.insurance = { plan: event.data.plan, name: event.data.name, cost: event.data.cost };
+      } else if (event.data?.type === 'insurance-resize' && Number.isFinite(event.data.height)) {
+        // Plus the iframe's 2px border on each side
+        this.insuranceHeight = Math.min(Math.ceil(event.data.height) + 4, 800);
       }
     },
     fileChosen(event) {

@@ -2,9 +2,9 @@
   <div class="space-y-2">
     <canvas
       ref="canvas"
-      width="480"
-      height="120"
-      class="w-full max-w-[480px] h-[120px] border-2 border-dashed border-white bg-black cursor-crosshair touch-none"
+      width="640"
+      height="160"
+      class="block w-full h-auto aspect-[4/1] border-2 border-dashed border-white bg-black cursor-crosshair touch-none"
       data-testid="signature-pad"
       aria-label="Draw your signature"
       @pointerdown="start"

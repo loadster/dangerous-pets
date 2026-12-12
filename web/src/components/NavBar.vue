@@ -1,5 +1,5 @@
 <template>
-  <nav data-testid="nav" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+  <nav data-testid="nav" class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2">
     <router-link to="/shop" class="nav-link" data-testid="nav-shop">Shop</router-link>
     <router-link to="/quests" class="nav-link" data-testid="nav-quests">Quests</router-link>
     <router-link to="/leaderboard" class="nav-link" data-testid="nav-leaderboard">Leaderboard</router-link>

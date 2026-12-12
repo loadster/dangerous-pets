@@ -17,14 +17,14 @@
 
     <p v-if="!store.loggedIn" class="muted"><router-link to="/" class="underline">Log in</router-link> to take on a quest.</p>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <div v-for="quest in quests" :key="quest.type" class="border-2 border-white/40 p-4 space-y-2" :data-testid="`quest-${quest.type}`">
+    <div class="grid gap-4 md:grid-cols-2 md:auto-rows-fr">
+      <div v-for="quest in quests" :key="quest.type" class="border-2 border-white/40 p-4 flex flex-col gap-2" :data-testid="`quest-${quest.type}`">
         <div class="flex justify-between gap-2">
           <span class="text-retro-gold">{{ quest.name }}</span>
           <span><span class="text-retro-gold">@</span>{{ quest.reward }}</span>
         </div>
-        <p class="muted">{{ quest.description }}</p>
-        <div class="flex justify-between items-center">
+        <p class="muted my-0">{{ quest.description }}</p>
+        <div class="flex justify-between items-center mt-auto">
           <span>Risk: <span :class="{ 'text-retro-red': quest.risk === 'high' }">{{ quest.risk }}</span> · {{ quest.durationMs / 1000 }}s</span>
           <button class="px-2" :disabled="!store.loggedIn || (active && !finished)" :data-testid="`start-quest-${quest.type}`" @click="start(quest)">Start</button>
         </div>

@@ -31,9 +31,9 @@
           <div class="muted">{{ status.requestsLastMinute }} last minute</div>
         </div>
         <div class="border-2 border-white/40 p-4" data-testid="stat-latency">
-          <div class="muted">Latency p50 / p95</div>
+          <div class="muted">Latency</div>
           <div class="text-retro-large">{{ status.latencyMs.p50 }} / {{ status.latencyMs.p95 }}<span class="text-retro-base">ms</span></div>
-          <div class="muted">p99 {{ status.latencyMs.p99 }}ms</div>
+          <div class="muted">p50 / p95 · p99 {{ status.latencyMs.p99 }}ms</div>
         </div>
         <div class="border-2 p-4" :class="status.errorRate > 0.01 ? 'border-retro-red' : 'border-white/40'" data-testid="stat-errors">
           <div class="muted">Error rate</div>

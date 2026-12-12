@@ -7,9 +7,9 @@
       the fun, but it's not a real account: make up a throwaway username and password, and never
       use a password from a real account.
     </p>
-    <div class="flex justify-between gap-4">
+    <div class="grid grid-cols-4 gap-4 justify-items-center">
       <img v-for="pet in samplePets" :key="pet.id" :src="`/images/${pet.id}.png`" :alt="pet.name"
-           :title="pet.name" width="96" height="96" class="sm:w-24 sm:h-24 w-16 h-16"/>
+           :title="pet.name" width="96" height="96" class="w-full max-w-[96px] h-auto"/>
     </div>
     <Register/>
     <Login/>

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-black border-8 border-retro-bronze p-6 flex flex-col xl:flex-row justify-center gap-4 items-center"
+    class="bg-black border-4 sm:border-8 border-retro-bronze p-3 sm:p-6 flex flex-col gap-3 items-center text-center h-full"
     :class="{ 'opacity-60': !pet.available }"
     :data-testid="`inventory-item-${pet.id}`"
   >
@@ -12,11 +12,11 @@
         height="128"
         :alt="pet.name"
         loading="lazy"
-        class="md:self-center w-24 h-24 sm:w-32 sm:h-32"
+        class="w-20 h-20 sm:w-32 sm:h-32"
       />
     </router-link>
-    <div class="text-center xl:text-left">
-      <router-link :to="`/pets/${pet.id}`" class="no-underline hover:text-retro-gold">{{ pet.name }}</router-link><br/>
+    <div class="flex flex-col items-center grow w-full">
+      <router-link :to="`/pets/${pet.id}`" class="no-underline hover:text-retro-gold">{{ pet.name }}</router-link>
       <DangerMeter :danger="pet.danger"/>
       <div>
         <span class="text-retro-gold">@</span>{{ pet.price }}
@@ -28,12 +28,12 @@
       <div v-else-if="pet.limited" class="badge my-1" :class="pet.stock > 0 ? 'border-retro-gold text-retro-gold' : 'border-retro-red text-retro-red'" :data-testid="`stock-badge-${pet.id}`">
         {{ pet.stock > 0 ? `Only ${pet.stock} left!` : 'Sold out' }}
       </div>
-      <div>
+      <div class="mt-auto pt-2">
         <button
           @click="$emit('add', pet)"
           :disabled="!pet.available"
           :data-testid="`add-to-bag-${pet.id}`"
-          class="px-2 mt-2"
+          class="px-2 sm:px-3 py-1 whitespace-nowrap"
         >
           Add to Bag
         </button>
